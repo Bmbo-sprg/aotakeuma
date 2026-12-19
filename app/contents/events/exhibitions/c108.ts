@@ -14,6 +14,11 @@ export const c108: Exhibition = {
   tags: ["アイドル"],
   date: new Date("2026-08-16"),
   location: "東京ビッグサイト 東3ホール ヨ-17a",
-  links: [],
+  links: [
+    {
+      platform: "twitter",
+      url: "https://x.com/aotakeuma/status/2088794435064910210",
+    },
+  ],
   catalog: [binarography, syngularity],
 };

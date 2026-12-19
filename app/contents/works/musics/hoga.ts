@@ -20,6 +20,17 @@ export const hoga: Music = {
     },
   ],
   releaseDate: new Date("2026-03-29"),
+  video: {
+    credits: [
+      {
+        ...getPerson("竹馬あお"),
+        role: "映像制作",
+      },
+    ],
+    youtubeUrl: "https://www.youtube.com/watch?v=jmpVCIHl3ZA",
+    niconicoUrl: "https://www.nicovideo.jp/watch/sm46692275",
+    bilibiliUrl: "https://www.bilibili.com/video/BV1knbd6MEJS",
+  },
   lyrics: `
 ひよわな影がそろりそろりと逃げ場をまだ探している
 ココロの窓の鍵を開ければ苦しさも紛れたのに

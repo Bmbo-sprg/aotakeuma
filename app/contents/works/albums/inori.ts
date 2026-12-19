@@ -34,7 +34,7 @@ export const inori: Album = {
   links: [
     {
       platform: "booth",
-      url: "https://aotakeuma.booth.pm", // TODO
+      url: "https://aotakeuma.booth.pm/items/9280295",
     },
     // TODO: spotify, apple_music, youtube_music
   ],

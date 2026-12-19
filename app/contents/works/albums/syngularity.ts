@@ -33,7 +33,12 @@ export const syngularity: Album = {
     },
   ],
   releaseDate: new Date("2025-12-31"),
-  links: [], // TODO: 通頒を開ける
+  links: [
+    {
+      platform: "booth",
+      url: "https://aotakeuma.booth.pm/items/8720742",
+    },
+  ],
   jacketImageUrl: "/images/jackets/syngularity.png",
   tracks: [sunburned_wing, polaris_step, zanei, syngularity_song],
   video: {

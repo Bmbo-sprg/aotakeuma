@@ -34,7 +34,12 @@ export const binarography: Album = {
     },
   ],
   releaseDate: new Date("2026-08-16"),
-  links: [], // TODO: 通頒を開ける
+  links: [
+    {
+      platform: "booth",
+      url: "https://aotakeuma.booth.pm/items/8720770",
+    },
+  ],
   jacketImageUrl: "/images/jackets/binarography.png",
   tracks: [foreshadowing, koi_kotoba, idol_do],
   video: {
