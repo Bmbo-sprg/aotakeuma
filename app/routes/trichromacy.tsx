@@ -1,19 +1,13 @@
-import { Link } from "react-router";
 import type { Route } from "./+types/trichromacy";
 import { BottomNav } from "../components/BottomNav/BottomNav";
 import { DownloadSection } from "../components/DownloadSection/DownloadSection";
 import { daysUntil } from "../utils/formats";
 import { SITE_URL, buildOGMeta } from "../utils/paths";
 import { buildXIntentUrl } from "../utils/shareText";
-import { getPerson } from "../contents/persons";
-import { midnight_masquerade } from "../contents/works/musics/midnight_masquerade";
-import { NiconicoIframe } from "../components/NiconicoIframe/NiconicoIframe";
+import { TrackPlayer } from "./trichromacy/TrackPlayer";
+import { syngularity } from "../contents/works/albums/syngularity";
 import { trichromacy } from "../contents/works/albums/trichromacy";
 import { YoutubeIframe } from "../components/YoutubeIframe/YoutubeIframe";
-
-// 『Trichromacy』特設ページ
-// 現状は /works/albums/trichromacy の描画結果の一部を展開した仮ページですわ
-// 特設サイトとして自由に作り替えてくださいませ！
 
 const C109_DATE = new Date("2026-12-29");
 
@@ -33,15 +27,11 @@ type IconLinkProps = {
   icon: keyof typeof ICONS;
   label: string;
   href: string;
-  size?: "sm" | "md";
 };
 
-const IconLink = ({ icon, label, href, size = "sm" }: IconLinkProps) => (
+const IconLink = ({ icon, label, href }: IconLinkProps) => (
   <a
-    className={[
-      "animate-subtle-in inline-flex items-center justify-center rounded-full border border-slate-300 bg-slate-100 font-medium text-slate-700 hover:text-slate-900",
-      size === "sm" ? "h-6 w-6" : "h-8 w-8",
-    ].join(" ")}
+    className="animate-subtle-in inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-slate-100 font-medium text-slate-700 hover:text-slate-900"
     href={href}
     target="_blank"
     rel="noreferrer"
@@ -50,7 +40,7 @@ const IconLink = ({ icon, label, href, size = "sm" }: IconLinkProps) => (
   >
     <svg
       viewBox="0 0 24 24"
-      className={size === "sm" ? "h-3 w-3" : "h-4 w-4"}
+      className="h-3 w-3"
       fill="currentColor"
       aria-hidden="true"
     >
@@ -58,11 +48,6 @@ const IconLink = ({ icon, label, href, size = "sm" }: IconLinkProps) => (
     </svg>
   </a>
 );
-
-// リンク集
-// getPerson で情報が取れますわ
-console.log(getPerson("竹馬あお")); // { name: "竹馬あお", socialLinks: [{ platform: ..., url: "..." }] }
-console.log(getPerson("kiki")); // { name: "kiki", socialLinks: [{ platform: ..., url: "..." }] }
 
 const AotakeumaLinks = () => (
   <div className="flex flex-wrap gap-2">
@@ -96,25 +81,6 @@ const KikiLinks = () => (
   </div>
 );
 
-// 楽曲情報
-// /works/musics/:id に楽曲単体ページがありますわ
-// import すれば楽曲の情報が取れますわ
-console.log(midnight_masquerade.lyrics); // "ベッドに臥して真夜中0時..."
-
-const TRACKS = [
-  { id: "midnight_masquerade", title: "Midnight Masquerade" },
-  { id: "foreshadowing", title: "Foreshadowing" },
-  { id: "zanei", title: "残影" },
-  { id: "koi_kotoba", title: "恋詞フロート" },
-  { id: "polaris_step", title: "Polaris Step" },
-  { id: "idol_do", title: "燃えよ！偶像道！" },
-  { id: "sunburned_wing", title: "Sunburned Wing" },
-  { id: "syngularity_song", title: "SyngUlarity!!!" },
-  { id: "suiheisen", title: "わたしたちの水平線" },
-];
-
-// シェア用テキスト
-// あくまでそのまま移植してきたものですので、使ったり改変したり使わなかったりしてくださいまし
 const SHARE_TEXT = `🎈 竹馬あお Website でアルバムを発見した！
 
 🎶 Trichromacy
@@ -124,8 +90,6 @@ YouTube: https://www.youtube.com/watch?v=JpN0AKHT4ns
 bilibili: https://www.bilibili.com/ja/video/BV1yRUezVEx6
 Website: ${SITE_URL}/trichromacy`;
 
-// React Router SSR 用のメタ情報
-// <meta> や OGP を出すのに使ってますわ
 export function meta() {
   return buildOGMeta({
     title: ["Trichromacy", "アルバム"],
@@ -138,16 +102,13 @@ export function meta() {
   });
 }
 
-// React Router SSR 用のローダー
-// now や乱数 seed など、SSR と Hydration で一致させるためにここに入れますわ
+// SSR と Hydration で現在時刻を一致させるため、loader で渡す
 export function loader() {
   return { now: new Date() };
 }
 
-// 本体
-// Tailwind CSS を使ったページ本体ですわ
 export function TrichromacyView({ now }: { now: Date }) {
-  // C109 から21日間はダウンロード欄をページ上部に出しますわ
+  // C109 から21日間はダウンロード欄をページ上部に出す
   const daysFromC109 = daysUntil(now, C109_DATE);
   const isC109Recent = 0 <= daysFromC109 && daysFromC109 <= 21;
 
@@ -163,7 +124,6 @@ export function TrichromacyView({ now }: { now: Date }) {
               className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm opacity-80"
             />
             <div className="relative z-10 flex h-full w-full items-center justify-center">
-              {/* ジャケット画像が public にありますわ */}
               <img
                 src="/images/jackets/trichromacy.png"
                 alt="Trichromacyのジャケット"
@@ -189,11 +149,6 @@ export function TrichromacyView({ now }: { now: Date }) {
             </p>
           </section>
 
-          {/* DownloadSection には複雑なロジックがいろいろありますわ
-              スタイルが合わないようでしたらメタモルフォーゼしちゃってくださいまし
-              動作確認は PR を投げてくださったときに先生が確認してくださいますわ */}
-          {isC109Recent ? <DownloadSection productId="trichromacy" /> : null}
-
           <section>
             <p className="text-slate-700">
               スタジオ加速と合成音声ボーカルによる
@@ -202,14 +157,18 @@ export function TrichromacyView({ now }: { now: Date }) {
             </p>
           </section>
 
-          <a
-            href={buildXIntentUrl(SHARE_TEXT)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex w-fit items-center gap-1 rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
-          >
-            Xに共有
-          </a>
+          <TrackPlayer album={trichromacy} originalAlbums={[syngularity]}>
+            <a
+              href={buildXIntentUrl(SHARE_TEXT)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex w-fit items-center gap-1 rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+            >
+              Xに共有
+            </a>
+          </TrackPlayer>
+
+          {isC109Recent ? <DownloadSection productId="trichromacy" /> : null}
 
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-slate-900">クレジット</h2>
@@ -245,39 +204,9 @@ export function TrichromacyView({ now }: { now: Date }) {
             </div>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-slate-900">収録楽曲</h2>
-            <ul className="grid gap-2">
-              {TRACKS.map((track, index) => (
-                <li key={track.id}>
-                  <Link
-                    to={`/works/musics/${track.id}`}
-                    className="group rounded-md transition-colors hover:bg-slate-50"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="w-6 py-1 text-right text-xs text-slate-400 tabular-nums">
-                        {index + 1}.
-                      </span>
-                      <div>
-                        <p className="text-base font-semibold text-slate-900 group-hover:underline">
-                          {track.title}
-                        </p>
-                        <p className="text-xs text-slate-500">スタジオ加速</p>
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-slate-900">動画</h2>
 
-            {/* NiconicoIframe, YoutubeIframe という便利コンポーネントも使えますわ */}
-            {trichromacy.video?.niconicoUrl && (
-              <NiconicoIframe url={trichromacy.video.niconicoUrl} />
-            )}
             {trichromacy.video?.youtubeUrl && (
               <YoutubeIframe url={trichromacy.video.youtubeUrl} />
             )}
@@ -287,7 +216,6 @@ export function TrichromacyView({ now }: { now: Date }) {
         </div>
       </main>
 
-      {/* 可能ならば先生のサイトナビゲーションだけは残しておいてほしいですわ */}
       <BottomNav />
     </>
   );
