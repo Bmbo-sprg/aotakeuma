@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import type { Route } from "./+types/trichromacy";
 import { BottomNav } from "../components/BottomNav/BottomNav";
 import { DownloadSection } from "../components/DownloadSection/DownloadSection";
@@ -6,10 +7,25 @@ import { daysUntil } from "../utils/formats";
 import { SITE_URL, buildOGMeta } from "../utils/paths";
 import { buildXIntentUrl } from "../utils/shareText";
 import { TrackPlayer } from "./trichromacy/TrackPlayer";
+import { thumbnailUrl } from "./trichromacy/trackInfo";
+import { binarography } from "../contents/works/albums/binarography";
 import { syngularity } from "../contents/works/albums/syngularity";
 import { trichromacy } from "../contents/works/albums/trichromacy";
 
 const C109_DATE = new Date("2026-12-29");
+
+const PAST_ALBUMS = [
+  {
+    album: binarography,
+    description: "〈まだ無い〉ユニットの曲集",
+    extras: "小説・表紙を替えられるイラストカード付き",
+  },
+  {
+    album: syngularity,
+    description: "〈SyngUp!〉の曲集",
+    extras: "小説付き",
+  },
+];
 
 const ICONS = {
   niconico:
@@ -153,13 +169,13 @@ export function TrichromacyView({ now }: { now: Date }) {
       <main>
         <section className="relative h-90 w-full overflow-hidden">
           <img
-            src="/images/jackets/trichromacy.png"
+            src={thumbnailUrl("trichromacy")}
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm opacity-60"
           />
           <img
-            src="/images/jackets/trichromacy.png"
+            src="/images/trichromacy/jacket.webp"
             alt="Trichromacyのジャケット"
             className="relative h-full w-full object-contain"
           />
@@ -187,11 +203,56 @@ export function TrichromacyView({ now }: { now: Date }) {
                   <span className="inline-block">西2ホール く-28a</span>
                 </BoothInfo>
                 <BoothInfo label="価格">1,000円</BoothInfo>
+                <BoothInfo label="内容">CD・歌詞カード・データ</BoothInfo>
               </dl>
             )}
           </section>
 
-          <TrackPlayer album={trichromacy} originalAlbums={[syngularity]} />
+          <TrackPlayer album={trichromacy} />
+
+          {isC109Over ? null : (
+            <section className="space-y-3">
+              <h2 className="flex items-baseline gap-3 text-3xl font-bold">
+                Also available
+                <span className="text-sm font-medium text-orange-200/80">
+                  旧譜
+                </span>
+              </h2>
+              <ul className="divide-y divide-orange-100/15 border-y border-orange-100/15">
+                {PAST_ALBUMS.map(({ album, description, extras }) => (
+                  <li key={album.id}>
+                    <Link
+                      to={`/works/albums/${album.id}`}
+                      className="flex items-center gap-4 py-3"
+                    >
+                      <img
+                        src={thumbnailUrl(album.id)}
+                        alt=""
+                        loading="lazy"
+                        className="h-20 w-20 shrink-0 rounded object-cover"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{album.title}</span>
+                        <span className="block text-sm text-orange-200/80">
+                          {description}・全{album.tracks.length}曲
+                        </span>
+                        <span className="block text-sm">{extras}</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 px-2 text-xl text-orange-200/80"
+                      >
+                        ›
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-orange-200/80">
+                当日、同じスペースで頒布予定です
+              </p>
+            </section>
+          )}
 
           {isC109Recent ? <Download /> : null}
 
@@ -226,6 +287,11 @@ export function TrichromacyView({ now }: { now: Date }) {
           </section>
 
           {isC109Recent ? null : <Download />}
+
+          <p className="text-sm text-orange-200/80">
+            ファンによる非公式の二次創作作品です。
+            <span className="inline-block">公式とは一切関係ありません。</span>
+          </p>
         </div>
       </main>
 

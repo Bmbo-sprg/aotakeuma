@@ -1,28 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { Album, Music } from "~/types";
+import type { Album } from "~/types";
 import { NiconicoPlayer, type NiconicoPlayerHandle } from "./NiconicoPlayer";
-import { trackInfo } from "./trackInfo";
+import { thumbnailUrl, trackInfo } from "./trackInfo";
 
 type TrackPlayerProps = {
   album: Album;
-  // ジャケットのない曲は、ここから収録アルバムを探してそのジャケットを使う
-  originalAlbums?: Album[];
-};
-
-const getThumbnailUrl = (
-  track: Music,
-  album: Album,
-  originalAlbums: Album[]
-) => {
-  const originalAlbum = originalAlbums.find(({ tracks }) =>
-    tracks.some(({ id }) => id === track.id)
-  );
-  return (
-    track.jacketImageUrl ??
-    originalAlbum?.jacketImageUrl ??
-    album.jacketImageUrl
-  );
 };
 
 // ジャケットのロゴにある星
@@ -37,10 +20,7 @@ const Sparkle = () => (
   </svg>
 );
 
-export const TrackPlayer = ({
-  album,
-  originalAlbums = [],
-}: TrackPlayerProps) => {
+export const TrackPlayer = ({ album }: TrackPlayerProps) => {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<NiconicoPlayerHandle>(null);
@@ -141,7 +121,11 @@ export const TrackPlayer = ({
                   </span>
                   <span className="h-12 w-12 shrink-0 overflow-hidden rounded">
                     <img
-                      src={getThumbnailUrl(track, album, originalAlbums)}
+                      src={
+                        info
+                          ? thumbnailUrl(info.thumbnail)
+                          : album.jacketImageUrl
+                      }
                       alt=""
                       className="h-full w-full object-cover"
                     />

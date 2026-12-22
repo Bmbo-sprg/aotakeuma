@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { syngularity } from "../../contents/works/albums/syngularity";
 import { trichromacy } from "../../contents/works/albums/trichromacy";
 import { TrackPlayer } from "./TrackPlayer";
 
@@ -22,6 +21,5 @@ type Story = StoryObj<typeof TrackPlayer>;
 export const Default: Story = {
   args: {
     album: trichromacy,
-    originalAlbums: [syngularity],
   },
 };
