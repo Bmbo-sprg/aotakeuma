@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Album, Music } from "~/types";
 import { NiconicoPlayer, type NiconicoPlayerHandle } from "./NiconicoPlayer";
@@ -8,7 +8,6 @@ type TrackPlayerProps = {
   album: Album;
   // ジャケットのない曲は、ここから収録アルバムを探してそのジャケットを使う
   originalAlbums?: Album[];
-  children?: ReactNode;
 };
 
 const getThumbnailUrl = (
@@ -26,10 +25,21 @@ const getThumbnailUrl = (
   );
 };
 
+// ジャケットのロゴにある星
+const Sparkle = () => (
+  <svg
+    viewBox="0 0 24 24"
+    className="mx-auto h-4 w-4 text-orange-300"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0Z" />
+  </svg>
+);
+
 export const TrackPlayer = ({
   album,
   originalAlbums = [],
-  children,
 }: TrackPlayerProps) => {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,22 +71,18 @@ export const TrackPlayer = ({
   return (
     <section className="space-y-3">
       <div className="space-y-1">
-        <div className="flex items-baseline gap-3">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-            Listen
-          </h2>
-          <span className="text-sm font-medium text-slate-500">
-            試聴・全{album.tracks.length}曲
-          </span>
-        </div>
-        <p className="text-sm text-slate-600">
+        <h2 className="flex items-baseline gap-3 text-3xl font-bold">
+          Listen
+          <span className="text-sm font-medium text-orange-200/80">試聴</span>
+        </h2>
+        <p className="text-sm text-orange-200/80">
           曲を押すと、その曲から再生します
         </p>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-y-4">
+      <div className="space-y-6">
         {niconicoUrl ? (
           <div ref={containerRef} className="min-w-0 scroll-mt-4 space-y-2">
-            <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
+            <div className="aspect-video w-full overflow-hidden rounded-md bg-black">
               <NiconicoPlayer
                 ref={playerRef}
                 url={niconicoUrl}
@@ -85,24 +91,24 @@ export const TrackPlayer = ({
               />
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <p className="min-w-0 font-semibold text-slate-900">
+              <p className="min-w-0 font-medium">
                 {currentTrack ? currentTrack.title : album.title}
               </p>
               {currentTrack ? (
                 <button
                   type="button"
                   onClick={() => playFrom(0)}
-                  className="shrink-0 cursor-pointer text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline"
+                  className="shrink-0 cursor-pointer text-sm text-orange-200/80 hover:text-white hover:underline"
                 >
                   最初から再生
                 </button>
               ) : null}
             </div>
             {currentTrack ? (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-orange-200/80">
                 <Link
                   to={`/works/musics/${currentTrack.id}`}
-                  className="font-medium hover:text-slate-900 hover:underline"
+                  className="hover:text-white hover:underline"
                 >
                   {currentTrack.lyrics ? "歌詞・詳細を見る ›" : "詳細を見る ›"}
                 </Link>
@@ -111,7 +117,7 @@ export const TrackPlayer = ({
           </div>
         ) : null}
 
-        <ol className="grid min-w-0 gap-1 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <ol className="divide-y divide-orange-100/15 border-y border-orange-100/15">
           {album.tracks.map((track, index) => {
             const isCurrent = track.id === currentId;
             const info = trackInfo[track.id];
@@ -119,8 +125,8 @@ export const TrackPlayer = ({
               <li
                 key={track.id}
                 className={[
-                  "flex items-center gap-2 rounded-md transition-colors",
-                  isCurrent ? "bg-slate-200" : "hover:bg-slate-100",
+                  "flex items-center transition-colors",
+                  isCurrent ? "bg-orange-100/15" : "hover:bg-orange-100/5",
                 ].join(" ")}
               >
                 <button
@@ -128,10 +134,10 @@ export const TrackPlayer = ({
                   aria-current={isCurrent ? "true" : undefined}
                   disabled={!info}
                   onClick={() => info && playFrom(info.startSeconds)}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-md p-1 text-left enabled:cursor-pointer"
+                  className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left enabled:cursor-pointer"
                 >
-                  <span className="w-5 shrink-0 text-right text-xs text-slate-500 tabular-nums">
-                    {index + 1}.
+                  <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums">
+                    {isCurrent ? <Sparkle /> : index + 1}
                   </span>
                   <span className="h-12 w-12 shrink-0 overflow-hidden rounded">
                     <img
@@ -141,11 +147,11 @@ export const TrackPlayer = ({
                     />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-base font-semibold text-slate-900">
+                    <span className="block font-medium leading-snug">
                       {track.title}
                     </span>
                     {info ? (
-                      <span className="block text-xs text-slate-500">
+                      <span className="block text-sm text-orange-200/80">
                         for {info.characters.join("・")}
                       </span>
                     ) : null}
@@ -154,7 +160,7 @@ export const TrackPlayer = ({
                 <Link
                   to={`/works/musics/${track.id}`}
                   aria-label={`${track.title}の詳細`}
-                  className="flex h-14 w-10 shrink-0 items-center justify-center text-xl text-slate-500 hover:text-slate-900"
+                  className="flex h-14 w-10 shrink-0 items-center justify-center text-xl text-orange-200/80 hover:text-white"
                 >
                   ›
                 </Link>
@@ -162,8 +168,6 @@ export const TrackPlayer = ({
             );
           })}
         </ol>
-
-        {children ? <div>{children}</div> : null}
       </div>
     </section>
   );

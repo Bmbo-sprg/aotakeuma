@@ -22,3 +22,10 @@ export const DownloadTopAfterC109: Story = {
     now: new Date("2026-12-31"),
   },
 };
+
+export const C109Day: Story = {
+  name: "C109 当日",
+  args: {
+    now: new Date("2026-12-29"),
+  },
+};

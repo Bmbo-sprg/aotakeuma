@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Route } from "./+types/trichromacy";
 import { BottomNav } from "../components/BottomNav/BottomNav";
 import { DownloadSection } from "../components/DownloadSection/DownloadSection";
@@ -7,7 +8,6 @@ import { buildXIntentUrl } from "../utils/shareText";
 import { TrackPlayer } from "./trichromacy/TrackPlayer";
 import { syngularity } from "../contents/works/albums/syngularity";
 import { trichromacy } from "../contents/works/albums/trichromacy";
-import { YoutubeIframe } from "../components/YoutubeIframe/YoutubeIframe";
 
 const C109_DATE = new Date("2026-12-29");
 
@@ -31,7 +31,7 @@ type IconLinkProps = {
 
 const IconLink = ({ icon, label, href }: IconLinkProps) => (
   <a
-    className="animate-subtle-in inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-slate-100 font-medium text-slate-700 hover:text-slate-900"
+    className="animate-subtle-in inline-flex h-8 w-8 items-center justify-center rounded-full border border-orange-100/30 font-medium text-orange-100 hover:text-white"
     href={href}
     target="_blank"
     rel="noreferrer"
@@ -40,7 +40,7 @@ const IconLink = ({ icon, label, href }: IconLinkProps) => (
   >
     <svg
       viewBox="0 0 24 24"
-      className="h-3 w-3"
+      className="h-3.5 w-3.5"
       fill="currentColor"
       aria-hidden="true"
     >
@@ -81,6 +81,41 @@ const KikiLinks = () => (
   </div>
 );
 
+type BoothInfoProps = {
+  label: string;
+  children: ReactNode;
+};
+
+const BoothInfo = ({ label, children }: BoothInfoProps) => (
+  <div className="flex gap-5 py-3">
+    <dt className="shrink-0 text-orange-200/80">{label}</dt>
+    <dd className="font-medium">{children}</dd>
+  </div>
+);
+
+type CreditRowProps = {
+  name: string;
+  role: string;
+  children?: ReactNode;
+};
+
+const CreditRow = ({ name, role, children }: CreditRowProps) => (
+  <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+    <div>
+      <p className="font-medium">{name}</p>
+      <p className="text-sm text-orange-200/80">{role}</p>
+    </div>
+    {children}
+  </li>
+);
+
+// 共有の DownloadSection は半透明の白なので、下に明るい色を敷く
+const Download = () => (
+  <div className="rounded-lg bg-orange-50">
+    <DownloadSection productId="trichromacy" />
+  </div>
+);
+
 const SHARE_TEXT = `🎈 竹馬あお Website でアルバムを発見した！
 
 🎶 Trichromacy
@@ -111,113 +146,91 @@ export function TrichromacyView({ now }: { now: Date }) {
   // C109 から21日間はダウンロード欄をページ上部に出す
   const daysFromC109 = daysUntil(now, C109_DATE);
   const isC109Recent = 0 <= daysFromC109 && daysFromC109 <= 21;
+  const isC109Over = daysFromC109 > 0;
 
   return (
-    <>
+    <div className="min-h-svh bg-[#241312] text-orange-50">
       <main>
-        <section className="h-90 w-full drop-shadow-md">
-          <div className="relative h-full w-full overflow-hidden">
-            <img
-              src="/images/jackets/trichromacy.png"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm opacity-80"
-            />
-            <div className="relative z-10 flex h-full w-full items-center justify-center">
-              <img
-                src="/images/jackets/trichromacy.png"
-                alt="Trichromacyのジャケット"
-                className="h-full w-full drop-shadow-2xl object-contain"
-              />
-            </div>
-          </div>
+        <section className="relative h-90 w-full overflow-hidden">
+          <img
+            src="/images/jackets/trichromacy.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm opacity-60"
+          />
+          <img
+            src="/images/jackets/trichromacy.png"
+            alt="Trichromacyのジャケット"
+            className="relative h-full w-full object-contain"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-[#241312] to-transparent" />
         </section>
 
-        <div className="space-y-8 px-6 py-8 lg:max-w-4xl lg:mx-auto">
-          <section>
-            <p className="text-sm font-medium text-slate-500 -mb-1">
-              SyngUp! ファンメイドアルバム
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold text-slate-900">
-                Trichromacy
-              </h1>
+        <div className="mx-auto max-w-2xl space-y-14 px-6 pt-6 pb-28">
+          <section className="space-y-6">
+            <div>
+              <h1 className="text-4xl font-bold">Trichromacy</h1>
+              <p className="mt-2">
+                学マス〈SyngUp!〉の
+                <span className="inline-block">二次創作アルバム</span>
+              </p>
+              <p className="text-sm text-orange-200/80">
+                スタジオ加速 / 合成音声ボーカル・全{trichromacy.tracks.length}曲
+              </p>
             </div>
-            <p className="flex flex-wrap items-center text-sm font-medium text-slate-500 gap-2">
-              <span>2026/12/29</span>
-              <span>by スタジオ加速</span>
-            </p>
+
+            {isC109Over ? null : (
+              <dl className="divide-y divide-orange-100/15 border-y border-orange-100/15">
+                <BoothInfo label="日時">C109　12月29日（火）</BoothInfo>
+                <BoothInfo label="場所">
+                  東京ビッグサイト{" "}
+                  <span className="inline-block">西2ホール く-28a</span>
+                </BoothInfo>
+                <BoothInfo label="価格">1,000円</BoothInfo>
+              </dl>
+            )}
           </section>
 
-          <section>
-            <p className="text-slate-700">
-              スタジオ加速と合成音声ボーカルによる
-              <br />
-              学マス〈SyngUp!〉ファンメイド音楽アルバム決定盤！
-            </p>
-          </section>
+          <TrackPlayer album={trichromacy} originalAlbums={[syngularity]} />
 
-          <TrackPlayer album={trichromacy} originalAlbums={[syngularity]}>
+          {isC109Recent ? <Download /> : null}
+
+          <section className="space-y-3">
+            <h2 className="flex items-baseline gap-3 text-3xl font-bold">
+              Credits
+              <span className="text-sm font-medium text-orange-200/80">
+                クレジット
+              </span>
+            </h2>
+            <ul className="divide-y divide-orange-100/15 border-y border-orange-100/15">
+              <CreditRow
+                name="竹馬あお"
+                role="企画、作詞、作曲、編曲、マスタリング"
+              >
+                <AotakeumaLinks />
+              </CreditRow>
+              <CreditRow name="Okgw" role="企画、作詞" />
+              <CreditRow name="とだな" role="企画、作詞" />
+              <CreditRow name="kiki" role="企画、イラスト、デザイン、作詞">
+                <KikiLinks />
+              </CreditRow>
+            </ul>
             <a
               href={buildXIntentUrl(SHARE_TEXT)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex w-fit items-center gap-1 rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+              className="mt-3 inline-block rounded-full border border-orange-100/40 px-5 py-2 text-sm font-medium"
             >
               Xに共有
             </a>
-          </TrackPlayer>
-
-          {isC109Recent ? <DownloadSection productId="trichromacy" /> : null}
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-slate-900">クレジット</h2>
-            <div className="grid gap-3 lg:grid-cols-2">
-              <div className="card">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-md font-semibold text-slate-900">
-                    竹馬あお
-                  </p>
-                  <AotakeumaLinks />
-                </div>
-                <p className="text-xs text-slate-500">
-                  企画、作詞、作曲、編曲、マスタリング
-                </p>
-              </div>
-              <div className="card">
-                <p className="text-md font-semibold text-slate-900">Okgw</p>
-                <p className="text-xs text-slate-500">企画、作詞</p>
-              </div>
-              <div className="card">
-                <p className="text-md font-semibold text-slate-900">とだな</p>
-                <p className="text-xs text-slate-500">企画、作詞</p>
-              </div>
-              <div className="card">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-md font-semibold text-slate-900">kiki</p>
-                  <KikiLinks />
-                </div>
-                <p className="text-xs text-slate-500">
-                  企画、イラスト、デザイン、作詞
-                </p>
-              </div>
-            </div>
           </section>
 
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-slate-900">動画</h2>
-
-            {trichromacy.video?.youtubeUrl && (
-              <YoutubeIframe url={trichromacy.video.youtubeUrl} />
-            )}
-          </section>
-
-          {isC109Recent ? null : <DownloadSection productId="trichromacy" />}
+          {isC109Recent ? null : <Download />}
         </div>
       </main>
 
       <BottomNav />
-    </>
+    </div>
   );
 }
 
