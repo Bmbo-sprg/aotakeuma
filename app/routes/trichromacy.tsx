@@ -6,6 +6,7 @@ import { DownloadSection } from "../components/DownloadSection/DownloadSection";
 import { daysUntil } from "../utils/formats";
 import { SITE_URL, buildOGMeta } from "../utils/paths";
 import { buildXIntentUrl } from "../utils/shareText";
+import { aboutItems } from "./trichromacy/aboutItems";
 import { TrackPlayer } from "./trichromacy/TrackPlayer";
 import { thumbnailUrl } from "./trichromacy/trackInfo";
 import { binarography } from "../contents/works/albums/binarography";
@@ -209,6 +210,25 @@ export function TrichromacyView({ now }: { now: Date }) {
           </section>
 
           <TrackPlayer album={trichromacy} />
+
+          <section className="space-y-3">
+            <h2 className="flex items-baseline gap-3 text-3xl font-bold">
+              About
+              <span className="text-sm font-medium text-orange-200/80">
+                この作品について
+              </span>
+            </h2>
+            <dl className="divide-y divide-orange-100/15 border-y border-orange-100/15">
+              {aboutItems.map(({ title, body }) => (
+                <div key={title} className="space-y-1 py-4">
+                  <dt className="font-medium">{title}</dt>
+                  <dd className="text-sm whitespace-pre-line text-orange-100/90">
+                    {body}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           {isC109Over ? null : (
             <section className="space-y-3">
