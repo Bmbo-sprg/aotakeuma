@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import type { Album, Music } from "~/types";
 import { NiconicoPlayer, type NiconicoPlayerHandle } from "./NiconicoPlayer";
@@ -23,6 +24,28 @@ const Sparkle = () => (
 const toggleId = (trackId: string) => `lyrics-toggle-${trackId}`;
 const panelId = (trackId: string) => `lyrics-${trackId}`;
 
+const CREDIT_ROLES = ["作詞", "作曲", "編曲", "ボーカル"];
+
+const TrackCredits = ({ credits }: Pick<Music, "credits">) => (
+  <dl className="space-y-1 pt-4 text-sm">
+    {CREDIT_ROLES.map((role) => (
+      <div key={role} className="flex gap-4">
+        <dt className="w-16 shrink-0 text-orange-200/80">{role}</dt>
+        <dd>
+          {credits
+            .filter((credit) => credit.role.split("、").includes(role))
+            .map(({ name }, index, people) => (
+              <span key={name} className="inline-block">
+                {name}
+                {index < people.length - 1 ? "、" : ""}
+              </span>
+            ))}
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
 type LyricsPanelProps = {
   track: Music;
   onClose: () => void;
@@ -43,6 +66,7 @@ const LyricsPanel = ({ track, onClose }: LyricsPanelProps) => {
           {track.lyrics.trim()}
         </p>
       ) : null}
+      {showAll ? <TrackCredits credits={track.credits} /> : null}
       <div className="flex items-center justify-between gap-4 text-sm text-orange-300">
         {track.lyrics ? (
           <button
@@ -86,13 +110,11 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
     [album.tracks]
   );
 
-  // 上の曲の歌詞が閉じて、押した曲が画面の外にずれるのを防ぐ
-  useEffect(() => {
-    if (!openId) return;
-    document
-      .getElementById(toggleId(openId))
-      ?.scrollIntoView({ block: "nearest" });
-  }, [openId]);
+  const toggleLyrics = (trackId: string, button: HTMLButtonElement) => {
+    flushSync(() => setOpenId(openId === trackId ? null : trackId));
+    // 上の曲の歌詞が閉じて、押した曲が画面の外にずれるのを防ぐ
+    button.scrollIntoView({ block: "nearest" });
+  };
 
   const closeLyrics = (trackId: string) => {
     setOpenId(null);
@@ -164,7 +186,11 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                     type="button"
                     aria-current={isCurrent ? "true" : undefined}
                     disabled={!info}
-                    onClick={() => info && playFrom(info.startSeconds)}
+                    onClick={() => {
+                      if (!info) return;
+                      if (!isOpen) setOpenId(null);
+                      playFrom(info.startSeconds);
+                    }}
                     className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left enabled:cursor-pointer"
                   >
                     <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums">
@@ -198,7 +224,9 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                     aria-label={`${track.title}の歌詞`}
                     aria-expanded={isOpen}
                     aria-controls={isOpen ? panelId(track.id) : undefined}
-                    onClick={() => setOpenId(isOpen ? null : track.id)}
+                    onClick={(event) => {
+                      toggleLyrics(track.id, event.currentTarget);
+                    }}
                     className="flex h-14 w-11 shrink-0 cursor-pointer items-center justify-center text-xl text-orange-200/80 hover:text-white"
                   >
                     <span
