@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { Album } from "~/types";
+import type { Album, Music } from "~/types";
 import { NiconicoPlayer, type NiconicoPlayerHandle } from "./NiconicoPlayer";
 import { thumbnailUrl, trackInfo } from "./trackInfo";
 
@@ -20,8 +20,54 @@ const Sparkle = () => (
   </svg>
 );
 
+const toggleId = (trackId: string) => `lyrics-toggle-${trackId}`;
+const panelId = (trackId: string) => `lyrics-${trackId}`;
+
+type LyricsPanelProps = {
+  track: Music;
+  onClose: () => void;
+};
+
+const LyricsPanel = ({ track, onClose }: LyricsPanelProps) => {
+  const [showAll, setShowAll] = useState(false);
+
+  return (
+    <div id={panelId(track.id)} className="space-y-3 pt-1 pr-3 pb-4 pl-9">
+      {track.lyrics ? (
+        <p
+          className={[
+            "text-sm leading-loose whitespace-pre-line text-orange-100/90",
+            showAll ? "" : "line-clamp-4",
+          ].join(" ")}
+        >
+          {track.lyrics.trim()}
+        </p>
+      ) : null}
+      <div className="flex items-center justify-between gap-4 text-sm text-orange-300">
+        {track.lyrics ? (
+          <button
+            type="button"
+            onClick={showAll ? onClose : () => setShowAll(true)}
+            className="cursor-pointer py-2 hover:text-white hover:underline"
+          >
+            {showAll ? "歌詞を閉じる" : "歌詞をすべて見る"}
+          </button>
+        ) : null}
+        <Link
+          to={`/works/musics/${track.id}`}
+          aria-label={`${track.title}の詳細`}
+          className="ml-auto py-2 hover:text-white hover:underline"
+        >
+          詳細 ›
+        </Link>
+      </div>
+    </div>
+  );
+};
+
 export const TrackPlayer = ({ album }: TrackPlayerProps) => {
   const [currentId, setCurrentId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<NiconicoPlayerHandle>(null);
 
@@ -39,6 +85,19 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
     },
     [album.tracks]
   );
+
+  // 上の曲の歌詞が閉じて、押した曲が画面の外にずれるのを防ぐ
+  useEffect(() => {
+    if (!openId) return;
+    document
+      .getElementById(toggleId(openId))
+      ?.scrollIntoView({ block: "nearest" });
+  }, [openId]);
+
+  const closeLyrics = (trackId: string) => {
+    setOpenId(null);
+    document.getElementById(toggleId(trackId))?.focus();
+  };
 
   const playFrom = (seconds: number) => {
     playerRef.current?.playFrom(seconds);
@@ -84,70 +143,81 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                 </button>
               ) : null}
             </div>
-            {currentTrack ? (
-              <p className="text-sm text-orange-200/80">
-                <Link
-                  to={`/works/musics/${currentTrack.id}`}
-                  className="hover:text-white hover:underline"
-                >
-                  {currentTrack.lyrics ? "歌詞・詳細を見る ›" : "詳細を見る ›"}
-                </Link>
-              </p>
-            ) : null}
           </div>
         ) : null}
 
         <ol className="divide-y divide-orange-100/15 border-y border-orange-100/15">
           {album.tracks.map((track, index) => {
             const isCurrent = track.id === currentId;
+            const isOpen = track.id === openId;
             const info = trackInfo[track.id];
             return (
               <li
                 key={track.id}
                 className={[
-                  "flex items-center transition-colors",
+                  "transition-colors",
                   isCurrent ? "bg-orange-100/15" : "hover:bg-orange-100/5",
                 ].join(" ")}
               >
-                <button
-                  type="button"
-                  aria-current={isCurrent ? "true" : undefined}
-                  disabled={!info}
-                  onClick={() => info && playFrom(info.startSeconds)}
-                  className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left enabled:cursor-pointer"
-                >
-                  <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums">
-                    {isCurrent ? <Sparkle /> : index + 1}
-                  </span>
-                  <span className="h-12 w-12 shrink-0 overflow-hidden rounded">
-                    <img
-                      src={
-                        info
-                          ? thumbnailUrl(info.thumbnail)
-                          : album.jacketImageUrl
-                      }
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block font-medium leading-snug">
-                      {track.title}
+                <div className="flex items-center">
+                  <button
+                    type="button"
+                    aria-current={isCurrent ? "true" : undefined}
+                    disabled={!info}
+                    onClick={() => info && playFrom(info.startSeconds)}
+                    className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left enabled:cursor-pointer"
+                  >
+                    <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums">
+                      {isCurrent ? <Sparkle /> : index + 1}
                     </span>
-                    {info ? (
-                      <span className="block text-sm text-orange-200/80">
-                        for {info.characters.join("・")}
+                    <span className="h-12 w-12 shrink-0 overflow-hidden rounded">
+                      <img
+                        src={
+                          info
+                            ? thumbnailUrl(info.thumbnail)
+                            : album.jacketImageUrl
+                        }
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-medium leading-snug">
+                        {track.title}
                       </span>
-                    ) : null}
-                  </span>
-                </button>
-                <Link
-                  to={`/works/musics/${track.id}`}
-                  aria-label={`${track.title}の詳細`}
-                  className="flex h-14 w-10 shrink-0 items-center justify-center text-xl text-orange-200/80 hover:text-white"
-                >
-                  ›
-                </Link>
+                      {info ? (
+                        <span className="block text-sm text-orange-200/80">
+                          for {info.characters.join("・")}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    id={toggleId(track.id)}
+                    aria-label={`${track.title}の歌詞`}
+                    aria-expanded={isOpen}
+                    aria-controls={isOpen ? panelId(track.id) : undefined}
+                    onClick={() => setOpenId(isOpen ? null : track.id)}
+                    className="flex h-14 w-11 shrink-0 cursor-pointer items-center justify-center text-xl text-orange-200/80 hover:text-white"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        "transition-transform",
+                        isOpen ? "rotate-90" : "",
+                      ].join(" ")}
+                    >
+                      ›
+                    </span>
+                  </button>
+                </div>
+                {isOpen ? (
+                  <LyricsPanel
+                    track={track}
+                    onClose={() => closeLyrics(track.id)}
+                  />
+                ) : null}
               </li>
             );
           })}
