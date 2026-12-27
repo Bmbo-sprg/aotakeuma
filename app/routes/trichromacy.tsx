@@ -10,7 +10,6 @@ import { aboutItems } from "./trichromacy/aboutItems";
 import { TrackPlayer } from "./trichromacy/TrackPlayer";
 import { thumbnailUrl } from "./trichromacy/trackInfo";
 import { binarography } from "../contents/works/albums/binarography";
-import { syngularity } from "../contents/works/albums/syngularity";
 import { trichromacy } from "../contents/works/albums/trichromacy";
 
 const C109_DATE = new Date("2026-12-29");
@@ -20,11 +19,6 @@ const PAST_ALBUMS = [
     album: binarography,
     description: "〈まだ無い〉ユニットの曲集",
     extras: "小説・表紙を替えられるイラストカード付き",
-  },
-  {
-    album: syngularity,
-    description: "〈SyngUp!〉の曲集",
-    extras: "小説付き",
   },
 ];
 
@@ -198,12 +192,15 @@ export function TrichromacyView({ now }: { now: Date }) {
 
             {isC109Over ? null : (
               <dl className="divide-y divide-orange-100/15 border-y border-orange-100/15">
-                <BoothInfo label="日時">C109　12月29日（火）</BoothInfo>
+                <BoothInfo label="日時">
+                  コミックマーケット109{"　"}
+                  <span className="inline-block">12月29日（火）</span>
+                </BoothInfo>
                 <BoothInfo label="場所">
                   東京ビッグサイト{" "}
                   <span className="inline-block">西2ホール く-28a</span>
                 </BoothInfo>
-                <BoothInfo label="価格">1,000円</BoothInfo>
+                <BoothInfo label="価格">1,500円</BoothInfo>
                 <BoothInfo label="内容">CD・歌詞カード・データ</BoothInfo>
               </dl>
             )}
