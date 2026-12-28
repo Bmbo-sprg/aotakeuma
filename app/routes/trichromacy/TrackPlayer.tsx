@@ -193,7 +193,7 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                     }}
                     className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left enabled:cursor-pointer"
                   >
-                    <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums">
+                    <span className="w-6 shrink-0 text-center text-sm text-orange-200/80 tabular-nums max-[359px]:hidden">
                       {isCurrent ? <Sparkle /> : index + 1}
                     </span>
                     <span className="h-12 w-12 shrink-0 overflow-hidden rounded">
@@ -213,7 +213,13 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                       </span>
                       {info ? (
                         <span className="block text-sm text-orange-200/80">
-                          for {info.characters.join("・")}
+                          for{" "}
+                          {info.characters.map((name, i, names) => (
+                            <span key={name} className="inline-block">
+                              {name}
+                              {i < names.length - 1 ? "・" : ""}
+                            </span>
+                          ))}
                         </span>
                       ) : null}
                     </span>
@@ -227,16 +233,19 @@ export const TrackPlayer = ({ album }: TrackPlayerProps) => {
                     onClick={(event) => {
                       toggleLyrics(track.id, event.currentTarget);
                     }}
-                    className="flex h-14 w-11 shrink-0 cursor-pointer items-center justify-center text-xl text-orange-200/80 hover:text-white"
+                    className="group flex h-14 shrink-0 cursor-pointer items-center pl-2"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={[
-                        "transition-transform",
-                        isOpen ? "rotate-90" : "",
-                      ].join(" ")}
-                    >
-                      ›
+                    <span className="flex items-center gap-1 rounded-full border border-orange-100/40 px-2.5 py-1 text-sm text-orange-100 group-hover:border-orange-100 group-hover:text-white">
+                      歌詞
+                      <span
+                        aria-hidden="true"
+                        className={[
+                          "w-3 text-center transition-transform",
+                          isOpen ? "rotate-90" : "",
+                        ].join(" ")}
+                      >
+                        ›
+                      </span>
                     </span>
                   </button>
                 </div>
