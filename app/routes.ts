@@ -44,6 +44,9 @@ export default [
     route("star_trails", "routes/tools/starTrails.tsx"), // /tools/star_trails
   ]),
 
+  // 特設ページ。:legacyId のリダイレクトより優先される
+  route("trichromacy", "routes/trichromacy.tsx"), // /trichromacy
+
   route(":legacyId", "routes/legacy.tsx"),
 
   ...adminRoutes,
